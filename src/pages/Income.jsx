@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import IncomeList from "../components/IncomeModal/IncomeList";
 import AddIncomeModal from "../components/IncomeModal/AddIncomeModal";
 import { Plus } from "lucide-react";
-import ConfirmDeleteModal from "../components/IncomeModal/ConfirmDeleteModal.JSX";
+import ConfirmDeleteModal from "../components/IncomeModal/ConfirmDeleteModal";
 import IncomeOverView from "../components/IncomeModal/IncomeOverView";
 
 const Income = () => {
