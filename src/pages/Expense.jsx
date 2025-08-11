@@ -26,9 +26,7 @@ const Expense = () => {
       }
     } catch (error) {
       console.log("Failed to fetch expense categories", error);
-      toast.error(
-        error?.response?.data?.message || "Failed to fetch expense categories"
-      );
+      toast.error(error?.response?.data?.message || "Failed to fetch expense categories");
     }
   };
 
@@ -40,9 +38,7 @@ const Expense = () => {
       }
     } catch (error) {
       console.error("Failed to fetch expense details", error);
-      toast.error(
-        error?.response?.data?.message || "Failed to fetch expense details."
-      );
+      toast.error(error?.response?.data?.message || "Failed to fetch expense details.");
     }
   };
 
@@ -133,12 +129,15 @@ const Expense = () => {
 
   return (
     <Dashboard activeMenu="Expense">
-      <div className="my-5 mx-auto">
+      <div className="my-5 mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        
         {/* Title and Add Button */}
-        <div className="flex justify-between items-center mb-3">
-          <h2 className="text-2xl font-semibold text-red-600">All Expenses</h2>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
+          <h2 className="text-xl sm:text-2xl font-semibold text-red-600">
+            All Expenses
+          </h2>
           <button
-            className="flex items-center gap-1 bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition"
+            className="flex items-center gap-1 bg-red-600 text-white px-3 py-1 rounded hover:bg-red-700 transition text-sm sm:text-base"
             onClick={() => setOpenAddExpenseModal(true)}
           >
             <Plus size={15} />

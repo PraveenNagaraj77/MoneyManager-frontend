@@ -38,12 +38,8 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
       icon: selectedEmoji?.emoji || null,
     };
 
-    console.log("📤 Submitting Payload:", payload);
-
     try {
       const response = await axiosConfig.post(API_ENDPONTS.ADD_INCOME, payload);
-
-      console.log("✅ Response from API:", response);
 
       if (response.status === 201 || response.status === 200) {
         toast.success("Income added successfully!");
@@ -56,7 +52,6 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
         setSelectedEmoji(null);
       }
     } catch (error) {
-      console.error(" Error adding income:", error);
       toast.error(error?.response?.data?.message || "Failed to add income.");
     }
   };
@@ -64,18 +59,20 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-md p-6 border border-gray-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6">
+      <div className="bg-white rounded-lg shadow-lg w-full max-w-sm sm:max-w-md p-4 sm:p-6 border border-gray-200 overflow-y-auto max-h-[90vh]">
+        {/* Header */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-purple-700">Add Income</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-purple-700">Add Income</h2>
           <button
             onClick={onClose}
-            className="text-gray-500 hover:text-black text-lg"
+            className="text-gray-500 hover:text-black text-xl sm:text-2xl"
           >
             &times;
           </button>
         </div>
 
+        {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Icon Picker */}
           <div
@@ -91,15 +88,14 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
           </div>
 
           {showEmojiPicker && (
-            <div className="mt-1 z-50">
+            <div className="mt-1 z-50 w-full">
               <EmojiPicker
                 onEmojiClick={(emojiData) => {
                   setSelectedEmoji(emojiData);
                   setShowEmojiPicker(false);
                 }}
-                height={350}
+                height={300}
                 width="100%"
-                searchDisabled={false}
                 emojiStyle="native"
               />
             </div>
@@ -113,7 +109,7 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
             <input
               id="name"
               type="text"
-              className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
               placeholder="e.g., Freelancing, Bonus"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -129,7 +125,7 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
               id="category"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
             >
               <option value="">Select Category</option>
               {categories.map((cat) => (
@@ -148,7 +144,7 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
             <input
               id="amount"
               type="number"
-              className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
               placeholder="e.g., 5000"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
@@ -163,24 +159,24 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
             <input
               id="date"
               type="date"
-              className="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
           </div>
 
           {/* Buttons */}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 transition"
+              className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 transition text-sm sm:text-base"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition"
+              className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition text-sm sm:text-base"
             >
               Add Income
             </button>

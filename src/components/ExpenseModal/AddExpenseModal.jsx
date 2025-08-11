@@ -60,10 +60,12 @@ const AddExpenseModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-md p-6 border border-gray-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-2">
+      <div className="bg-white rounded-lg shadow-lg w-[90%] sm:w-full max-w-md p-4 sm:p-6 border border-gray-200 max-h-[90vh] overflow-y-auto">
+        
+        {/* Header */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-bold text-red-600">Add Expense</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-red-600">Add Expense</h2>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-black text-lg"
@@ -73,6 +75,7 @@ const AddExpenseModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          
           {/* Icon Picker */}
           <div
             onClick={() => setShowEmojiPicker((prev) => !prev)}
@@ -93,9 +96,8 @@ const AddExpenseModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
                   setSelectedEmoji(emojiData);
                   setShowEmojiPicker(false);
                 }}
-                height={350}
+                height={300}
                 width="100%"
-                searchDisabled={false}
                 emojiStyle="native"
               />
             </div>
@@ -166,17 +168,17 @@ const AddExpenseModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
           </div>
 
           {/* Buttons */}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 transition"
+              className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 transition w-full sm:w-auto"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition"
+              className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition w-full sm:w-auto"
             >
               Add Expense
             </button>

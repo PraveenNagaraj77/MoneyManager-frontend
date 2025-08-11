@@ -48,14 +48,19 @@ const AddCategoryModal = ({
       setLoading(false);
     }
   };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-lg">
-        <h3 className="text-xl font-semibold mb-4">Add New Category</h3>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4 sm:px-6">
+      <div className="bg-white rounded-lg p-4 sm:p-6 w-full max-w-md shadow-lg max-h-[90vh] overflow-y-auto">
+        <h3 className="text-lg sm:text-xl font-semibold mb-4">
+          Add New Category
+        </h3>
+
         <form onSubmit={handleAddCategory} className="space-y-4">
+          {/* Emoji Picker Trigger */}
           <div
             onClick={() => setShowEmojiPicker((prev) => !prev)}
-            className="w-40 flex items-center gap-2 px-3 py-2 border rounded cursor-pointer hover:bg-gray-100"
+            className="w-full sm:w-40 flex items-center gap-2 px-3 py-2 border rounded cursor-pointer hover:bg-gray-100"
           >
             <div className="text-2xl">
               {selectedEmoji?.emoji || <Plus size={20} />}
@@ -64,37 +69,34 @@ const AddCategoryModal = ({
               {selectedEmoji ? "Change Icon" : "Pick Icon"}
             </span>
           </div>
+
+          {/* Category Name Input */}
           <div>
             <label className="block text-sm font-medium mb-1">Category</label>
-            <div className="flex items-center gap-3">
-              {/* Emoji Selector */}
+            <input
+              type="text"
+              className="w-full px-3 py-2 border rounded"
+              placeholder="e.g., Salary, Groceries"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </div>
 
-              {/* Name Input */}
-              <input
-                type="text"
-                className="flex-1 px-3 py-2 border rounded"
-                placeholder="e.g., Salary, Groceries"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+          {/* Emoji Picker */}
+          {showEmojiPicker && (
+            <div className="mt-2 w-full overflow-x-auto">
+              <EmojiPicker
+                onEmojiClick={(emojiData) => {
+                  setSelectedEmoji(emojiData);
+                  setShowEmojiPicker(false);
+                }}
+                height={350}
+                width="100%"
+                searchDisabled={false}
+                emojiStyle="native"
               />
             </div>
-
-            {/* Emoji Picker Dropdown */}
-            {showEmojiPicker && (
-              <div className="mt-2">
-                <EmojiPicker
-                  onEmojiClick={(emojiData) => {
-                    setSelectedEmoji(emojiData);
-                    setShowEmojiPicker(false);
-                  }}
-                  height={350}
-                  width="100%"
-                  searchDisabled={false}
-                  emojiStyle="native"
-                />
-              </div>
-            )}
-          </div>
+          )}
 
           {/* Type Selector */}
           <div>
@@ -110,18 +112,18 @@ const AddCategoryModal = ({
           </div>
 
           {/* Buttons */}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-100 text-gray-600 rounded hover:bg-gray-200"
+              className="px-4 py-2 bg-gray-100 text-gray-600 rounded hover:bg-gray-200 w-full sm:w-auto"
               disabled={loading}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-green-700"
+              className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 w-full sm:w-auto"
               disabled={loading}
             >
               {loading ? "Adding..." : "Add Category"}

@@ -12,8 +12,8 @@ import IncomeOverView from "../components/IncomeModal/IncomeOverView";
 const Income = () => {
   const [incomeData, setIncomeData] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [loadingDownload, setLoadingDownload] = useState(false); // ✅
-  const [loadingEmail, setLoadingEmail] = useState(false);       // ✅
+  const [loadingDownload, setLoadingDownload] = useState(false);
+  const [loadingEmail, setLoadingEmail] = useState(false);
   const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -21,7 +21,7 @@ const Income = () => {
   const fetchIncomeCategories = async () => {
     try {
       const response = await axiosConfig.get(API_ENDPONTS.CATEGORY_BY_TYPE("income"));
-      if (response.status == 200) {
+      if (response.status === 200) {
         setCategories(response.data);
       }
     } catch (error) {
@@ -133,12 +133,14 @@ const Income = () => {
 
   return (
     <Dashboard activeMenu="Income">
-      <div className="my-5 mx-auto">
+      <div className="my-5 mx-auto px-3 sm:px-5 max-w-7xl">
         {/* Title and Add Button */}
-        <div className="flex justify-between items-center mb-3">
-          <h2 className="text-2xl font-semibold text-purple-700">All Income</h2>
+        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
+          <h2 className="text-xl sm:text-2xl font-semibold text-purple-700">
+            All Income
+          </h2>
           <button
-            className="flex items-center gap-1 bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 transition"
+            className="flex items-center justify-center gap-1 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition text-sm sm:text-base"
             onClick={() => setOpenAddIncomeModal(true)}
           >
             <Plus size={15} />

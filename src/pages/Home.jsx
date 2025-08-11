@@ -77,74 +77,76 @@ const Home = () => {
 
   return (
     <Dashboard activeMenu="Dashboard">
-      <div className="p-6 space-y-10 bg-gray-50 min-h-screen">
+      <div className="p-4 sm:p-6 space-y-8 sm:space-y-10 bg-gray-50 min-h-screen">
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <SummaryCard
-            title="Total Income"
-            value={totalIncome}
-            icon={<ArrowUpCircle className="text-green-600" size={32} />}
-            bg="bg-white"
-          />
-          <SummaryCard
-            title="Total Expense"
-            value={totalExpense}
-            icon={<ArrowDownCircle className="text-red-600" size={32} />}
-            bg="bg-white"
-          />
-          <SummaryCard
-            title="Balance"
-            value={totalBalance}
-            icon={
-              totalBalance >= 0
-                ? <TrendingUp className="text-blue-600" size={32} />
-                : <TrendingDown className="text-blue-600" size={32} />
-            }
-            bg="bg-white"
-          />
-        </div>
+  {/* Summary Cards */}
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+    <SummaryCard
+      title="Total Income"
+      value={totalIncome}
+      icon={<ArrowUpCircle className="text-green-600" size={28} />}
+      bg="bg-white"
+    />
+    <SummaryCard
+      title="Total Expense"
+      value={totalExpense}
+      icon={<ArrowDownCircle className="text-red-600" size={28} />}
+      bg="bg-white"
+    />
+    <SummaryCard
+      title="Balance"
+      value={totalBalance}
+      icon={
+        totalBalance >= 0
+          ? <TrendingUp className="text-blue-600" size={28} />
+          : <TrendingDown className="text-blue-600" size={28} />
+      }
+      bg="bg-white"
+    />
+  </div>
 
-        {/* Finance Overview Chart */}
-        <div className="bg-white p-6 rounded-3xl shadow-xl">
-          <h2 className="text-2xl font-semibold mb-4 text-gray-700">Finance Overview</h2>
-          <FinanceChart chartData={chartData} />
-        </div>
+  {/* Finance Overview Chart */}
+  <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-xl overflow-x-auto">
+    <h2 className="text-xl sm:text-2xl font-semibold mb-4 text-gray-700">Finance Overview</h2>
+    <div className="min-w-[300px]">
+      <FinanceChart chartData={chartData} />
+    </div>
+  </div>
 
-        {/* Recent Incomes and Expenses */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <TransactionList title="Recent Incomes" data={recent5Incomes} color="green" />
-          <TransactionList title="Recent Expenses" data={recent5Expenses} color="red" />
-        </div>
+  {/* Recent Incomes and Expenses */}
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+    <TransactionList title="Recent Incomes" data={recent5Incomes} color="green" />
+    <TransactionList title="Recent Expenses" data={recent5Expenses} color="red" />
+  </div>
 
-        {/* Recent Transactions */}
-        <div className="bg-white p-6 rounded-3xl shadow-xl">
-          <h3 className="text-xl font-semibold mb-4 text-gray-700">Recent Transactions</h3>
-          {recentTransactions.length === 0 ? (
-            <p className="text-sm text-gray-500">No recent transactions.</p>
-          ) : (
-            <ul className="space-y-4">
-              {recentTransactions.map((t) => (
-                <li
-                  key={`${t.id}-${t.type}`}
-                  className="flex items-center justify-between bg-gray-50 p-4 rounded-xl shadow-sm"
-                >
-                  <div>
-                    <p className="font-semibold text-gray-700">{t.icon} {t.name}</p>
-                    <p className="text-sm text-gray-400">{t.date}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className={`text-lg font-bold ${t.type === 'income' ? 'text-green-600' : 'text-red-500'}`}>
-                      ₹{t.amount}
-                    </p>
-                    <p className="text-sm capitalize text-gray-500">{t.type}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
+  {/* Recent Transactions */}
+  <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-xl">
+    <h3 className="text-lg sm:text-xl font-semibold mb-4 text-gray-700">Recent Transactions</h3>
+    {recentTransactions.length === 0 ? (
+      <p className="text-sm text-gray-500">No recent transactions.</p>
+    ) : (
+      <ul className="space-y-4">
+        {recentTransactions.map((t) => (
+          <li
+            key={`${t.id}-${t.type}`}
+            className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-gray-50 p-4 rounded-xl shadow-sm"
+          >
+            <div>
+              <p className="font-semibold text-gray-700 break-words">{t.icon} {t.name}</p>
+              <p className="text-xs sm:text-sm text-gray-400">{t.date}</p>
+            </div>
+            <div className="mt-2 sm:mt-0 text-right">
+              <p className={`text-base sm:text-lg font-bold ${t.type === 'income' ? 'text-green-600' : 'text-red-500'}`}>
+                ₹{t.amount}
+              </p>
+              <p className="text-xs sm:text-sm capitalize text-gray-500">{t.type}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</div>
     </Dashboard>
   );
 };

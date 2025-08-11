@@ -23,7 +23,6 @@ const Login = () => {
     e.preventDefault();
     setError(null);
 
-    // Basic field validation
     if (!validateEmail(email) || !password.trim()) {
       setError("Please enter both a valid email and password");
       return;
@@ -40,8 +39,8 @@ const Login = () => {
       const { token, user } = response.data;
 
       if (token) {
-        localStorage.setItem("token", token); // 🔐 store token
-        setUser(user); // 🔁 update context (auto-syncs to localStorage via AppContext)
+        localStorage.setItem("token", token);
+        setUser(user);
         toast.success("Login successful");
         navigate("/dashboard");
       }
@@ -58,7 +57,7 @@ const Login = () => {
   };
 
   return (
-    <div className="relative h-screen w-full overflow-hidden">
+    <div className="relative min-h-screen w-full overflow-hidden">
       {/* Background Image */}
       <img
         src={assets.LogoBG}
@@ -67,20 +66,20 @@ const Login = () => {
       />
 
       {/* Form Container */}
-      <div className="absolute inset-0 flex items-center justify-center z-10">
+      <div className="absolute inset-0 flex items-center justify-center p-4 sm:p-6 z-10">
         <form
           onSubmit={handleLogin}
-          className="bg-white bg-opacity-90 backdrop-blur-md p-8 rounded-xl shadow-lg w-full max-w-md space-y-4"
+          className="bg-white bg-opacity-90 backdrop-blur-md p-6 sm:p-8 rounded-xl shadow-lg w-full max-w-sm sm:max-w-md space-y-4"
         >
-          <h3 className="text-2xl font-semibold text-black text-center">
+          <h3 className="text-xl sm:text-2xl font-semibold text-black text-center">
             Log In
           </h3>
-          <p className="text-sm text-slate-700 text-center">
+          <p className="text-xs sm:text-sm text-slate-700 text-center">
             Welcome back! Login to continue.
           </p>
 
           {error && (
-            <div className="w-full bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded-md text-sm text-center">
+            <div className="w-full bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded-md text-xs sm:text-sm text-center">
               {error}
             </div>
           )}
@@ -94,11 +93,11 @@ const Login = () => {
             onChange={(e) => setEmail(e.target.value)}
           />
 
-          {/* Password Field with Eye Icon */}
-          <div className="mb-4">
+          {/* Password Field */}
+          <div>
             <label
               htmlFor="password"
-              className="text-sm font-medium text-slate-800 block mb-1"
+              className="text-xs sm:text-sm font-medium text-slate-800 block mb-1"
             >
               Password
             </label>
@@ -109,13 +108,13 @@ const Login = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
-                className="w-full px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 sm:px-4 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm sm:text-base"
               />
               <div
                 className="absolute inset-y-0 right-3 flex items-center cursor-pointer text-slate-600"
                 onClick={() => setShowPassword(!showPassword)}
               >
-                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </div>
             </div>
           </div>
@@ -123,17 +122,17 @@ const Login = () => {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full flex justify-center items-center gap-2 py-2 rounded-md font-medium transition duration-200 ${
+            className={`w-full flex justify-center items-center gap-2 py-2 rounded-md font-medium transition duration-200 text-sm sm:text-base ${
               loading
                 ? "bg-purple-700 cursor-not-allowed text-white"
                 : "bg-purple-900 hover:bg-purple-700 text-white"
             }`}
           >
-            {loading && <Loader className="animate-spin h-5 w-5 text-white" />}
+            {loading && <Loader className="animate-spin h-4 w-4 sm:h-5 sm:w-5 text-white" />}
             {loading ? "Logging in..." : "Log In"}
           </button>
 
-          <p className="text-sm text-center text-gray-700 mt-4">
+          <p className="text-xs sm:text-sm text-center text-gray-700 mt-4">
             Don’t have an account?{" "}
             <span
               className="text-purple-600 hover:underline cursor-pointer"

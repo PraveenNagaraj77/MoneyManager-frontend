@@ -46,14 +46,10 @@ const Signup = () => {
       return;
     }
 
-    setLoading(true);
-
     try {
-      //Upload the image if it is present
       if (profilePhoto) {
         const imageUrl = await uploadProfileImage(profilePhoto);
         profileImageUrl = imageUrl || "";
-        console.log("Image uploaded successfully:", profileImageUrl);
       }
       const payload = {
         fullName: fullName.trim(),
@@ -62,17 +58,13 @@ const Signup = () => {
         profileImage: profileImageUrl,
       };
 
-      console.log("Sending registration request with payload:", payload);
-
       const response = await axiosConfig.post(API_ENDPONTS.REGISTER, payload);
 
       if (response.status === 201) {
-        console.log("User registered successfully");
         toast.success("Profile Created Successfully");
         navigate("/login");
       }
     } catch (error) {
-      console.error("Something went wrong", error);
       setError(error?.response?.data?.message || error.message);
     } finally {
       setLoading(false);
@@ -80,38 +72,43 @@ const Signup = () => {
   };
 
   return (
-    <div className="relative h-screen w-full overflow-hidden">
+    <div className="relative min-h-screen w-full overflow-hidden">
+      {/* Background Image */}
       <img
         src={assets.LogoBG}
         alt="Background"
         className="absolute top-0 left-0 w-full h-full object-cover filter blur-md brightness-75 z-0"
       />
 
-      <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center z-10">
+      {/* Centered Form */}
+      <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center p-4 sm:p-6 lg:p-8 z-10">
         <form
           onSubmit={handleSignup}
-          className="bg-white bg-opacity-90 backdrop-blur-md p-8 rounded-xl shadow-lg w-full max-w-md space-y-4"
+          className="bg-white bg-opacity-90 backdrop-blur-md p-6 sm:p-8 rounded-xl shadow-lg w-full max-w-xs sm:max-w-md lg:max-w-lg space-y-4"
         >
-          <h3 className="text-2xl font-semibold text-black text-center mb-2">
+          <h3 className="text-xl sm:text-2xl font-semibold text-black text-center">
             Create an Account
           </h3>
-          <p className="text-sm text-slate-700 text-center mb-4">
+          <p className="text-sm text-slate-700 text-center">
             Start tracking your income and expenses
           </p>
 
-          <div className="flex justify-center mb-1">
+          {/* Profile Photo */}
+          <div className="flex justify-center mb-2">
             <ProfilePhotoSelector
               image={profilePhoto}
               setImage={setProfilePhoto}
             />
           </div>
 
+          {/* Error Message */}
           {error && (
             <div className="w-full bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded-md text-sm text-center">
               {error}
             </div>
           )}
 
+          {/* Full Name */}
           <Input
             id="fullName"
             label="Full Name"
@@ -121,6 +118,7 @@ const Signup = () => {
             onChange={(e) => setFullName(e.target.value)}
           />
 
+          {/* Email */}
           <Input
             id="email"
             label="Email"
@@ -131,7 +129,7 @@ const Signup = () => {
           />
 
           {/* Password with toggle */}
-          <div className="mb-4">
+          <div>
             <label
               htmlFor="password"
               className="text-sm font-medium text-slate-800 block mb-1"
@@ -145,7 +143,7 @@ const Signup = () => {
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm sm:text-base"
               />
               <div
                 onClick={() => setShowPassword((prev) => !prev)}
@@ -156,10 +154,11 @@ const Signup = () => {
             </div>
           </div>
 
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className={`w-full py-2 rounded-md transition duration-200 font-medium ${
+            className={`w-full py-2 sm:py-3 rounded-md transition duration-200 font-medium text-sm sm:text-base ${
               loading
                 ? "bg-purple-700 cursor-not-allowed text-white"
                 : "bg-purple-900 hover:bg-purple-700 text-white"
@@ -168,7 +167,8 @@ const Signup = () => {
             {loading ? "Signing Up..." : "Sign Up"}
           </button>
 
-          <p className="text-sm text-center text-gray-700 mt-4">
+          {/* Login Redirect */}
+          <p className="text-sm text-center text-gray-700">
             Already have an account?{" "}
             <span
               className="text-purple-600 cursor-pointer underline hover:text-purple-700"

@@ -4,7 +4,7 @@ import useUser from "../hooks/useUser";
 import { Plus } from "lucide-react";
 import CategoryList from "../components/CategoryModal/CategoryList";
 import AddCategoryModal from "../components/CategoryModal/AddCategoryModal";
-import EditCategoryModal from "../components/CategoryModal/EditCategoryModal"; // ✅ Import this
+import EditCategoryModal from "../components/CategoryModal/EditCategoryModal";
 import axiosConfig from "../util/axiosConfig";
 import { API_ENDPONTS } from "../util/apiEndpoints";
 import toast from "react-hot-toast";
@@ -18,9 +18,6 @@ const Category = () => {
   const [openEditCategoryModal, setOpenEditCategoryModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-
-
-  // Fetch all categories
   const fetchCategoryDetails = async () => {
     if (loading) return;
     setLoading(true);
@@ -37,7 +34,6 @@ const Category = () => {
     }
   };
 
-  // Delete a category
   const onDeleteCategory = async (id) => {
     if (!window.confirm("Are you sure you want to delete this category?"))
       return;
@@ -52,37 +48,43 @@ const Category = () => {
   };
 
   const handleCategoryUpdated = () => {
-    setSelectedCategory(null); // ⬅️ Important for forcing a clean re-render
+    setSelectedCategory(null);
     fetchCategoryDetails();
   };
 
-  // Initial fetch
   useEffect(() => {
     fetchCategoryDetails();
   }, []);
 
   return (
     <Dashboard activeMenu="Category">
-      <div className="my-5 mx-auto">
-        <div className="flex justify-between items-center mb-5">
-          <h2 className="text-2xl font-semibold">All Categories</h2>
+      <div className="my-5 mx-auto px-4 sm:px-6 lg:px-8">
+        
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-5 gap-3">
+          <h2 className="text-xl sm:text-2xl font-semibold text-gray-800">
+            All Categories
+          </h2>
           <button
-            className="flex items-center gap-1 add-btn bg-green-600 text-white px-3 py-1 rounded hover:bg-green-700 transition"
+            className="flex items-center gap-1 add-btn bg-green-600 text-white px-3 py-2 rounded hover:bg-green-700 transition w-full sm:w-auto justify-center"
             onClick={() => setOpenAddCategoryModal(true)}
           >
-            <Plus size={15} />
+            <Plus size={16} />
             Add Category
           </button>
         </div>
 
-        <CategoryList
-          categories={categoryData}
-          onEditCategory={(cat) => {
-            setSelectedCategory(cat);
-            setOpenEditCategoryModal(true);
-          }}
-          onDeleteCategory={onDeleteCategory}
-        />
+        {/* List */}
+        <div className="overflow-x-auto">
+          <CategoryList
+            categories={categoryData}
+            onEditCategory={(cat) => {
+              setSelectedCategory(cat);
+              setOpenEditCategoryModal(true);
+            }}
+            onDeleteCategory={onDeleteCategory}
+          />
+        </div>
 
         {/* Add Modal */}
         {openAddCategoryModal && (
@@ -93,13 +95,13 @@ const Category = () => {
           />
         )}
 
-        {/* ✅ Edit Modal */}
+        {/* Edit Modal */}
         {openEditCategoryModal && selectedCategory && (
           <EditCategoryModal
             category={selectedCategory}
             onClose={() => {
               setOpenEditCategoryModal(false);
-              setSelectedCategory(null); // ⬅️ Reset this too
+              setSelectedCategory(null);
             }}
             onCategoryUpdated={handleCategoryUpdated}
           />

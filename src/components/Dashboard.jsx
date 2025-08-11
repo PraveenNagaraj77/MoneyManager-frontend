@@ -3,6 +3,7 @@ import Menubar from "./Menubar";
 import AppContext from "../context/AppContext";
 import Sidebar from "./Sidebar";
 import useUser from "../hooks/useUser";
+import Footer from "./Footer";
 
 const Dashboard = ({children , activeMenu}) => {
   useUser();
@@ -20,6 +21,7 @@ const Dashboard = ({children , activeMenu}) => {
           <div className="grow mx-5">{children}</div>
         </div>
       ) : null}
+      <Footer/>
     </div>
   );
 };

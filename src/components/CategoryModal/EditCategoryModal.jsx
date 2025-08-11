@@ -31,8 +31,8 @@ const EditCategoryModal = ({
         }
       );
       toast.success("Category updated successfully");
-      onCategoryUpdated(response.data); // ✅ Trigger parent update
-      onClose(); // ✅ Close modal
+      onCategoryUpdated(response.data);
+      onClose();
     } catch (error) {
       toast.error("Failed to update category");
       console.error(error);
@@ -42,25 +42,23 @@ const EditCategoryModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-lg max-h-screen overflow-y-auto">
         <h3 className="text-xl font-semibold mb-4">Edit Category</h3>
         <form onSubmit={handleUpdateCategory} className="space-y-4">
+          {/* Category Name + Emoji */}
           <div>
             <label className="block text-sm font-medium mb-1">Category</label>
             <div className="flex items-center gap-3">
-              {/* Emoji Selector */}
               <div
                 onClick={() => setShowEmojiPicker((prev) => !prev)}
                 className="w-12 h-12 border rounded flex items-center justify-center text-2xl cursor-pointer hover:bg-gray-100"
               >
                 {selectedEmoji?.emoji || <Plus size={20} />}
               </div>
-
-              {/* Name Input */}
               <input
                 type="text"
-                className="flex-1 px-3 py-2 border rounded"
+                className="flex-1 px-3 py-2 border rounded w-full"
                 placeholder="e.g., Salary, Groceries"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -68,7 +66,7 @@ const EditCategoryModal = ({
             </div>
 
             {showEmojiPicker && (
-              <div className="mt-2">
+              <div className="mt-2 w-full max-w-sm">
                 <EmojiPicker
                   onEmojiClick={(emojiData) => {
                     setSelectedEmoji(emojiData);
@@ -83,6 +81,7 @@ const EditCategoryModal = ({
             )}
           </div>
 
+          {/* Type Selection */}
           <div>
             <label className="block text-sm font-medium">Type</label>
             <select
@@ -95,18 +94,19 @@ const EditCategoryModal = ({
             </select>
           </div>
 
-          <div className="flex justify-end gap-3 pt-2">
+          {/* Buttons */}
+          <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-100 text-gray-600 rounded hover:bg-gray-200"
+              className="px-4 py-2 bg-gray-100 text-gray-600 rounded hover:bg-gray-200 w-full sm:w-auto"
               disabled={loading}
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-blue-700"
+              className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 w-full sm:w-auto"
               disabled={loading}
             >
               {loading ? "Updating..." : "Update Category"}

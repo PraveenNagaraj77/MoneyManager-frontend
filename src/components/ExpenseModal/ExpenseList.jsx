@@ -13,32 +13,42 @@ const ExpenseList = ({
 }) => {
   return (
     <div className="bg-white border border-white shadow-md rounded-lg p-4">
-      <div className="flex items-center justify-between">
-        <h5 className="text-lg font-semibold">Expenses</h5>
-        <div className="flex items-center justify-end gap-2">
+      {/* Header with buttons */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h5 className="text-lg font-semibold text-gray-800">Expenses</h5>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2">
           <button
             onClick={onEmail}
             disabled={isLoadingEmail}
-            className={`card-btn flex items-center gap-1 px-3 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm ${
+            className={`flex items-center gap-1 px-3 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm transition-all duration-200 ${
               isLoadingEmail ? "opacity-50 cursor-not-allowed" : ""
             }`}
           >
-            <Mail size={15} className="text-base" />
-            <span>{isLoadingEmail ? "Emailing..." : "Email"}</span>
+            <Mail size={15} />
+            <span className="whitespace-nowrap">
+              {isLoadingEmail ? "Emailing..." : "Email"}
+            </span>
           </button>
+
           <button
             onClick={onDownload}
             disabled={isLoadingDownload}
-            className={`card-btn flex items-center gap-1 px-3 py-1 rounded bg-green-100 hover:bg-green-200 text-green-600 text-sm ${
+            className={`flex items-center gap-1 px-3 py-1 rounded bg-green-100 hover:bg-green-200 text-green-600 text-sm transition-all duration-200 ${
               isLoadingDownload ? "opacity-50 cursor-not-allowed" : ""
             }`}
           >
-            <Download size={15} className="text-base" />
-            <span>{isLoadingDownload ? "Downloading..." : "Download"}</span>
+            <Download size={15} />
+            <span className="whitespace-nowrap">
+              {isLoadingDownload ? "Downloading..." : "Download"}
+            </span>
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+
+      {/* Transaction List */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
         {transactions?.map((expense) => (
           <TransactionInfoCard
             key={expense.id}
