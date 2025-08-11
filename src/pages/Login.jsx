@@ -2,7 +2,7 @@ import React, { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets";
 import Input from "../components/Input";
-import { Eye, EyeOff, Loader } from "lucide-react";
+import { Eye, EyeOff, Loader, ArrowLeft } from "lucide-react"; // Added ArrowLeft
 import { validateEmail } from "../util/validation";
 import axiosConfig from "../util/axiosConfig";
 import toast from "react-hot-toast";
@@ -74,6 +74,13 @@ const Login = () => {
           <h3 className="text-xl sm:text-2xl font-semibold text-black text-center">
             Log In
           </h3>
+          {/* Back Icon */}
+          <div
+            className="absolute top-4 right-4 z-20 cursor-pointer bg-white/80 rounded-full p-2 hover:bg-white shadow-md transition"
+            onClick={() => navigate("/")}
+          >
+            <ArrowLeft size={20} className="text-red-800" />
+          </div>
           <p className="text-xs sm:text-sm text-slate-700 text-center">
             Welcome back! Login to continue.
           </p>
@@ -128,7 +135,9 @@ const Login = () => {
                 : "bg-purple-900 hover:bg-purple-700 text-white"
             }`}
           >
-            {loading && <Loader className="animate-spin h-4 w-4 sm:h-5 sm:w-5 text-white" />}
+            {loading && (
+              <Loader className="animate-spin h-4 w-4 sm:h-5 sm:w-5 text-white" />
+            )}
             {loading ? "Logging in..." : "Log In"}
           </button>
 

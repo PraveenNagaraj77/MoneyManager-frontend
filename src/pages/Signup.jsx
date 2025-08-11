@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets";
 import Input from "../components/Input";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ArrowLeft } from "lucide-react"; // Added ArrowLeft
 import { validateEmail } from "../util/validation";
 import axiosConfig from "../util/axiosConfig";
 import { API_ENDPONTS } from "../util/apiEndpoints";
@@ -27,7 +27,6 @@ const Signup = () => {
     let profileImageUrl = "";
     setLoading(true);
 
-    // Trimmed field validation
     if (!fullName.trim()) {
       setError("Please enter your full name");
       setLoading(false);
@@ -80,6 +79,8 @@ const Signup = () => {
         className="absolute top-0 left-0 w-full h-full object-cover filter blur-md brightness-75 z-0"
       />
 
+      
+
       {/* Centered Form */}
       <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center p-4 sm:p-6 lg:p-8 z-10">
         <form
@@ -92,6 +93,13 @@ const Signup = () => {
           <p className="text-sm text-slate-700 text-center">
             Start tracking your income and expenses
           </p>
+          {/* Back Icon */}
+      <div
+        className="absolute top-4 right-4 z-20 cursor-pointer bg-white/80 rounded-full p-2 hover:bg-white shadow-md transition"
+        onClick={() => navigate("/")}
+      >
+        <ArrowLeft size={20} className="text-red-800" />
+      </div>
 
           {/* Profile Photo */}
           <div className="flex justify-center mb-2">
