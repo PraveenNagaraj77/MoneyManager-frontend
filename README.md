@@ -35,6 +35,5 @@ Track your **income, expenses, and savings** with a dashboard, search & filter, 
 
 #### 📊 Home
 
-<img width="1352" height="605" alt="image" src="https://github.com/user-attachments/assets/660aaa82-a11f-4e90-b8fc-499976557980" />
   
 
