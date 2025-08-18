@@ -39,6 +39,20 @@ Track your **income, expenses, and savings** with a dashboard, search & filter, 
 #### Dashboard
 <img width="1350" height="599" alt="image" src="https://github.com/user-attachments/assets/a4f19406-5ff4-4b30-895e-ef1526c0d3cc" />
 
+#### Income Page
+<img width="1347" height="603" alt="image" src="https://github.com/user-attachments/assets/837c043c-50c7-46d1-ba1d-e093437f293c" />
+
+#### Expense Page
+<img width="1350" height="598" alt="image" src="https://github.com/user-attachments/assets/c10deb5c-2f95-4578-8188-a1a0f0a94199" />
+
+#### Category Page
+<img width="1354" height="604" alt="image" src="https://github.com/user-attachments/assets/d07e4f8d-9bfa-4835-93b1-039b403492fb" />
+
+#### Filter Page
+<img width="1348" height="603" alt="image" src="https://github.com/user-attachments/assets/25da1e23-cdf9-46b6-91c0-ec7e9b95b457" />
+
+
+
 
 
   
