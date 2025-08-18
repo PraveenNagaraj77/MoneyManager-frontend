@@ -30,3 +30,11 @@ Track your **income, expenses, and savings** with a dashboard, search & filter, 
 ```bash
 [git clone https://github.com/your-username/money-manager.git](https://github.com/PraveenNagaraj77/MoneyManager-frontend.git)
 
+
+### 2️⃣ Screenshots  
+
+#### 📊 Home
+
+<img width="1352" height="605" alt="image" src="https://github.com/user-attachments/assets/660aaa82-a11f-4e90-b8fc-499976557980" />
+  
+
