@@ -1,7 +1,8 @@
-import { Download, Mail } from "lucide-react";
+
 import React from "react";
+import { Download, Mail, TrendingUp, Inbox } from "lucide-react";
 import TransactionInfoCard from "../CategoryModal/TransactionInfoCard";
-import moment from "moment";
+import { format, parseISO } from "date-fns";
 
 const IncomeList = ({
   transactions,
@@ -12,53 +13,79 @@ const IncomeList = ({
   isLoadingEmail,
 }) => {
   return (
-    <div className="bg-white border border-white shadow-md rounded-lg p-4 sm:p-6">
+    <div className="rounded-2xl bg-white p-5 sm:p-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <h5 className="text-lg font-semibold text-center sm:text-left">
-          Income Sources
-        </h5>
-        <div className="flex flex-wrap justify-center sm:justify-end gap-2">
-          {/* Email Button */}
+      <div className="flex flex-col gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="mb-2 flex items-center gap-2">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50">
+              <TrendingUp className="h-5 w-5 text-emerald-600" />
+            </div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600">
+              Transactions
+            </span>
+          </div>
+
+          <h2 className="text-lg font-bold text-slate-800 sm:text-xl">
+            Income Sources
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">
+            View and manage your income transactions.
+          </p>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={onEmail}
             disabled={isLoadingEmail}
-            className={`flex items-center gap-1 px-3 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-600 text-sm whitespace-nowrap transition-colors duration-200 ${
-              isLoadingEmail ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
           >
-            <Mail size={15} />
-            <span>{isLoadingEmail ? "Emailing..." : "Email"}</span>
+            <Mail className="h-4 w-4" />
+            {isLoadingEmail ? "Emailing..." : "Email"}
           </button>
 
-          {/* Download Button */}
           <button
+            type="button"
             onClick={onDownload}
             disabled={isLoadingDownload}
-            className={`flex items-center gap-1 px-3 py-1 rounded bg-green-100 hover:bg-green-200 text-green-600 text-sm whitespace-nowrap transition-colors duration-200 ${
-              isLoadingDownload ? "opacity-50 cursor-not-allowed" : ""
-            }`}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
           >
-            <Download size={15} />
-            <span>{isLoadingDownload ? "Downloading..." : "Download"}</span>
+            <Download className="h-4 w-4" />
+            {isLoadingDownload ? "Downloading..." : "Download"}
           </button>
         </div>
       </div>
 
       {/* Transaction Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-        {transactions?.map((income) => (
-          <TransactionInfoCard
-            key={income.id}
-            icon={income.icon}
-            title={income.name}
-            date={moment(income.date).format("Do MMM YYYY")}
-            amount={income.amount}
-            type="income"
-            onDelete={() => onDelete(income.id)}
-          />
-        ))}
-      </div>
+      {transactions?.length > 0 ? (
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {transactions.map((income) => (
+            <TransactionInfoCard
+              key={income.id}
+              icon={income.icon}
+              title={income.name}
+              date={format(parseISO(income.date), "do MMM yyyy")}
+              amount={income.amount}
+              type="income"
+              onDelete={() => onDelete(income.id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="flex min-h-[220px] flex-col items-center justify-center py-10 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100">
+            <Inbox className="h-7 w-7 text-slate-400" />
+          </div>
+          <h3 className="mt-4 text-base font-semibold text-slate-700">
+            No income transactions yet
+          </h3>
+          <p className="mt-1 max-w-sm text-sm text-slate-500">
+            Your income records will appear here once you add your first transaction.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

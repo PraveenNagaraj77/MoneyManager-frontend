@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   LineChart,
@@ -7,59 +8,95 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
-import ExpenseTooltip from "./ExpenseTooltip"; // Make sure this component exists
+import ExpenseTooltip from "./ExpenseTooltip";
+
+const formatCurrency = (value) =>
+  `₹${Number(value).toLocaleString("en-IN")}`;
 
 const CustomLineChartExpense = ({ data }) => {
   return (
-    <div className="w-full h-[300px]">
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart
-          data={data}
-          margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-        >
-          {/* 🔴 Red Glow Filter */}
-          <defs>
-            <filter
-              id="red-glow"
-              x="-50%"
-              y="-50%"
-              width="200%"
-              height="200%"
-            >
-              <feDropShadow
-                dx="0"
-                dy="0"
-                stdDeviation="4"
-                floodColor="#dc2626" // Tailwind red-600
-                floodOpacity="0.8"
-              />
-            </filter>
-          </defs>
+    <div className="h-full min-h-[250px] w-full">
+      {data?.length > 0 ? (
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart
+            data={data}
+            margin={{ top: 10, right: 12, left: 5, bottom: 0 }}
+          >
+            <defs>
+              <linearGradient
+                id="expenseLineGradient"
+                x1="0"
+                y1="0"
+                x2="1"
+                y2="0"
+              >
+                <stop offset="0%" stopColor="#fb7185" />
+                <stop offset="100%" stopColor="#e11d48" />
+              </linearGradient>
+            </defs>
 
-          <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-          <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-          <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `₹${v}`} />
-          <Tooltip
-            content={<ExpenseTooltip />}
-            cursor={{ stroke: "#dc2626", strokeWidth: 1 }}
-          />
-          <Legend verticalAlign="top" height={36} />
+            <CartesianGrid
+              strokeDasharray="4 4"
+              stroke="#f1f5f9"
+              vertical={false}
+            />
 
-          {/* 🔴 Red Line + Glow */}
-          <Line
-            type="monotone"
-            dataKey="expense"
-            name="Expense Stats"
-            stroke="#dc2626"
-            strokeWidth={3}
-            dot={{ r: 4 }}
-            activeDot={{ r: 7 }}
-            filter="url(#red-glow)"
-          />
-        </LineChart>
-      </ResponsiveContainer>
+            <XAxis
+              dataKey="date"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#94a3b8", fontSize: 11 }}
+              dy={10}
+            />
+
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: "#94a3b8", fontSize: 11 }}
+              tickFormatter={formatCurrency}
+              width={65}
+            />
+
+            <Tooltip
+              content={<ExpenseTooltip />}
+              cursor={{
+                stroke: "#fda4af",
+                strokeDasharray: "4 4",
+              }}
+            />
+
+            <Line
+              type="monotone"
+              dataKey="expense"
+              name="Expenses"
+              stroke="url(#expenseLineGradient)"
+              strokeWidth={3}
+              dot={{
+                r: 3,
+                fill: "#e11d48",
+                stroke: "#ffffff",
+                strokeWidth: 2,
+              }}
+              activeDot={{
+                r: 6,
+                fill: "#e11d48",
+                stroke: "#ffffff",
+                strokeWidth: 3,
+              }}
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      ) : (
+        <div className="flex h-full min-h-[250px] flex-col items-center justify-center text-center">
+          <p className="text-sm font-medium text-slate-600">
+            No expense data available
+          </p>
+          <p className="mt-1 text-xs text-slate-400">
+            Add expenses to view your spending trends.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

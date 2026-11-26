@@ -1,11 +1,25 @@
+
 import React, { useState } from "react";
 import { API_ENDPONTS } from "../../util/apiEndpoints";
 import axiosConfig from "../../util/axiosConfig";
 import toast from "react-hot-toast";
-import { Plus } from "lucide-react";
+import {
+  Plus,
+  X,
+  Wallet,
+  CalendarDays,
+  IndianRupee,
+  Tag,
+  Smile,
+} from "lucide-react";
 import EmojiPicker from "emoji-picker-react";
 
-const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
+const AddIncomeModal = ({
+  isOpen,
+  onClose,
+  categories = [],
+  onSuccess,
+}) => {
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [amount, setAmount] = useState("");
@@ -13,11 +27,30 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
   const [selectedEmoji, setSelectedEmoji] = useState(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
+  const resetForm = () => {
+    setName("");
+    setAmount("");
+    setCategoryId("");
+    setDate("");
+    setSelectedEmoji(null);
+    setShowEmojiPicker(false);
+  };
+
+  const handleClose = () => {
+    setShowEmojiPicker(false);
+    onClose();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!name || !categoryId || !amount || !date) {
+    if (!name.trim() || !categoryId || !amount || !date) {
       toast.error("Please fill all fields");
+      return;
+    }
+
+    if (Number(amount) <= 0 || !Number.isFinite(Number(amount))) {
+      toast.error("Please enter a valid amount");
       return;
     }
 
@@ -31,7 +64,7 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
     }
 
     const payload = {
-      name,
+      name: name.trim(),
       categoryId: parseInt(categoryId),
       amount: parseFloat(amount),
       date,
@@ -39,145 +72,213 @@ const AddIncomeModal = ({ isOpen, onClose, categories = [], onSuccess }) => {
     };
 
     try {
-      const response = await axiosConfig.post(API_ENDPONTS.ADD_INCOME, payload);
+      const response = await axiosConfig.post(
+        API_ENDPONTS.ADD_INCOME,
+        payload
+      );
 
       if (response.status === 201 || response.status === 200) {
         toast.success("Income added successfully!");
         onSuccess();
+        resetForm();
         onClose();
-        setName("");
-        setAmount("");
-        setCategoryId("");
-        setDate("");
-        setSelectedEmoji(null);
       }
     } catch (error) {
-      toast.error(error?.response?.data?.message || "Failed to add income.");
+      console.error("Error adding income:", error);
+      toast.error(
+        error?.response?.data?.message || "Failed to add income."
+      );
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg w-full max-w-sm sm:max-w-md p-4 sm:p-6 border border-gray-200 overflow-y-auto max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm">
+      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-100 bg-white shadow-2xl">
         {/* Header */}
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg sm:text-xl font-bold text-purple-700">Add Income</h2>
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50">
+              <Wallet className="h-5 w-5 text-emerald-600" />
+            </div>
+
+            <div>
+              <h2 className="text-lg font-bold text-slate-800">
+                Add Income
+              </h2>
+              <p className="text-xs text-slate-500">
+                Record a new income transaction
+              </p>
+            </div>
+          </div>
+
           <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-black text-xl sm:text-2xl"
+            type="button"
+            onClick={handleClose}
+            aria-label="Close modal"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
           >
-            &times;
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Icon Picker */}
-          <div
-            onClick={() => setShowEmojiPicker((prev) => !prev)}
-            className="inline-flex items-center gap-1 px-2 py-1 border border-gray-300 rounded cursor-pointer hover:bg-gray-100 w-fit"
-          >
-            <span className="text-lg">
-              {selectedEmoji?.emoji || <Plus size={16} />}
-            </span>
-            <span className="text-sm text-gray-600">
-              {selectedEmoji ? "Change Icon" : "Pick Icon"}
-            </span>
-          </div>
+        <form onSubmit={handleSubmit} className="space-y-5 p-5 sm:p-6">
+          {/* Emoji Picker */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Income Icon
+            </label>
 
-          {showEmojiPicker && (
-            <div className="mt-1 z-50 w-full">
-              <EmojiPicker
-                onEmojiClick={(emojiData) => {
-                  setSelectedEmoji(emojiData);
-                  setShowEmojiPicker(false);
-                }}
-                height={300}
-                width="100%"
-                emojiStyle="native"
-              />
-            </div>
-          )}
+            <button
+              type="button"
+              onClick={() => setShowEmojiPicker((prev) => !prev)}
+              className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 transition hover:border-emerald-300 hover:bg-emerald-50"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-xl shadow-sm">
+                {selectedEmoji?.emoji || (
+                  <Smile className="h-5 w-5 text-slate-400" />
+                )}
+              </span>
+
+              <span className="text-sm font-medium text-slate-600">
+                {selectedEmoji ? "Change Icon" : "Choose an Icon"}
+              </span>
+
+              <Plus className="h-4 w-4 text-emerald-600" />
+            </button>
+
+            {showEmojiPicker && (
+              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+                <EmojiPicker
+                  onEmojiClick={(emojiData) => {
+                    setSelectedEmoji(emojiData);
+                    setShowEmojiPicker(false);
+                  }}
+                  height={300}
+                  width="100%"
+                  emojiStyle="native"
+                />
+              </div>
+            )}
+          </div>
 
           {/* Income Source */}
           <div>
-            <label htmlFor="name" className="block font-medium mb-1">
+            <label
+              htmlFor="name"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
               Income Source
             </label>
-            <input
-              id="name"
-              type="text"
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
-              placeholder="e.g., Freelancing, Bonus"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
+
+            <div className="relative">
+              <Wallet className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+              <input
+                id="name"
+                type="text"
+                placeholder="e.g. Freelancing, Bonus"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-50"
+              />
+            </div>
           </div>
 
           {/* Category */}
           <div>
-            <label htmlFor="category" className="block font-medium mb-1">
+            <label
+              htmlFor="category"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
               Category
             </label>
-            <select
-              id="category"
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
-            >
-              <option value="">Select Category</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+
+            <div className="relative">
+              <Tag className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+              <select
+                id="category"
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-50"
+              >
+                <option value="">Select Category</option>
+
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           {/* Amount */}
           <div>
-            <label htmlFor="amount" className="block font-medium mb-1">
+            <label
+              htmlFor="amount"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
               Amount
             </label>
-            <input
-              id="amount"
-              type="number"
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
-              placeholder="e.g., 5000"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
+
+            <div className="relative">
+              <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+              <input
+                id="amount"
+                type="number"
+                min="0.01"
+                step="0.01"
+                placeholder="Enter amount"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-50"
+              />
+            </div>
           </div>
 
           {/* Date */}
           <div>
-            <label htmlFor="date" className="block font-medium mb-1">
-              Date
+            <label
+              htmlFor="date"
+              className="mb-2 block text-sm font-semibold text-slate-700"
+            >
+              Income Date
             </label>
-            <input
-              id="date"
-              type="date"
-              className="w-full border border-gray-300 rounded px-3 py-2 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-purple-500"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+
+            <div className="relative">
+              <CalendarDays className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+              <input
+                id="date"
+                type="date"
+                max={new Date().toLocaleDateString("en-CA")}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition focus:border-emerald-400 focus:ring-4 focus:ring-emerald-50"
+              />
+            </div>
           </div>
 
-          {/* Buttons */}
-          <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+          {/* Footer Actions */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
-              onClick={onClose}
-              className="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 transition text-sm sm:text-base"
+              onClick={handleClose}
+              className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
             >
               Cancel
             </button>
+
             <button
               type="submit"
-              className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition text-sm sm:text-base"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 hover:shadow-md"
             >
+              <Plus className="h-4 w-4" />
               Add Income
             </button>
           </div>

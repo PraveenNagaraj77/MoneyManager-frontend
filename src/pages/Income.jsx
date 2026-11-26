@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import Dashboard from "../components/Dashboard";
 import axiosConfig from "../util/axiosConfig";
@@ -5,7 +6,7 @@ import { API_ENDPONTS } from "../util/apiEndpoints";
 import toast from "react-hot-toast";
 import IncomeList from "../components/IncomeModal/IncomeList";
 import AddIncomeModal from "../components/IncomeModal/AddIncomeModal";
-import { Plus } from "lucide-react";
+import { Plus, TrendingUp } from "lucide-react";
 import ConfirmDeleteModal from "../components/IncomeModal/ConfirmDeleteModal";
 import IncomeOverView from "../components/IncomeModal/IncomeOverView";
 
@@ -20,14 +21,18 @@ const Income = () => {
 
   const fetchIncomeCategories = async () => {
     try {
-      const response = await axiosConfig.get(API_ENDPONTS.CATEGORY_BY_TYPE("income"));
+      const response = await axiosConfig.get(
+        API_ENDPONTS.CATEGORY_BY_TYPE("income")
+      );
+
       if (response.status === 200) {
         setCategories(response.data);
       }
     } catch (error) {
       console.log("Failed to fetch income categories", error);
       toast.error(
-        error.data?.message || "Failed to Fetch income Categories for this Category"
+        error.data?.message ||
+          "Failed to Fetch income Categories for this Category"
       );
     }
   };
@@ -35,6 +40,7 @@ const Income = () => {
   const fetchIncomeDetails = async () => {
     try {
       const response = await axiosConfig.get(API_ENDPONTS.GET_ALL_INCOMES);
+
       if (response.status === 200) {
         setIncomeData(response.data);
       }
@@ -49,6 +55,7 @@ const Income = () => {
   const fetchCategoryDetails = async () => {
     try {
       const response = await axiosConfig.get(API_ENDPONTS.GET_ALL_CATEGORIES);
+
       if (response.status === 200) {
         setCategories(response.data);
       }
@@ -60,7 +67,10 @@ const Income = () => {
 
   const handleConfirmDelete = async () => {
     try {
-      const response = await axiosConfig.delete(API_ENDPONTS.DELETE_INCOME(deleteId));
+      const response = await axiosConfig.delete(
+        API_ENDPONTS.DELETE_INCOME(deleteId)
+      );
+
       if (response.status === 200 || response.status === 204) {
         toast.success("Income deleted successfully.");
         fetchIncomeDetails();
@@ -78,15 +88,19 @@ const Income = () => {
 
   const handleDownloadIncomeDetails = async () => {
     setLoadingDownload(true);
+
     try {
-      const response = await axiosConfig.get(API_ENDPONTS.INCOME_EXCEL_DOWNLOAD, {
-        responseType: "blob",
-      });
+      const response = await axiosConfig.get(
+        API_ENDPONTS.INCOME_EXCEL_DOWNLOAD,
+        { responseType: "blob" }
+      );
 
       let filename = "income_details.xlsx";
       const contentDisposition = response.headers["content-disposition"];
+
       if (contentDisposition) {
         const match = contentDisposition.match(/filename="?(.+?)"?$/);
+
         if (match?.[1]) {
           filename = decodeURIComponent(match[1]);
         }
@@ -94,6 +108,7 @@ const Income = () => {
 
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
+
       link.href = url;
       link.setAttribute("download", filename);
       document.body.appendChild(link);
@@ -104,7 +119,10 @@ const Income = () => {
       toast.success("Income details downloaded successfully");
     } catch (error) {
       console.error("Download error:", error);
-      toast.error(error?.response?.data?.message || "Failed to download income details");
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to download income details"
+      );
     } finally {
       setLoadingDownload(false);
     }
@@ -112,14 +130,18 @@ const Income = () => {
 
   const handleEmailIncomeDetails = async () => {
     setLoadingEmail(true);
+
     try {
       const response = await axiosConfig.get(API_ENDPONTS.EMAIL_INCOME);
+
       if (response.status === 200) {
         toast.success("Income details mailed successfully");
       }
     } catch (error) {
       console.error("Error emailing income details", error);
-      toast.error(error.response?.data?.message || "Failed to email income");
+      toast.error(
+        error.response?.data?.message || "Failed to email income"
+      );
     } finally {
       setLoadingEmail(false);
     }
@@ -133,28 +155,41 @@ const Income = () => {
 
   return (
     <Dashboard activeMenu="Income">
-      <div className="my-5 mx-auto px-3 sm:px-5 max-w-7xl">
-        {/* Title and Add Button */}
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-4">
-          <h2 className="text-xl sm:text-2xl font-semibold text-purple-700">
-            All Income
-          </h2>
+      <div className="mx-auto w-full max-w-7xl space-y-6 py-2">
+        {/* Page Header */}
+        <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-emerald-600">
+              <TrendingUp className="h-4 w-4" />
+              Financial Activity
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight text-slate-800 sm:text-3xl">
+              Income
+            </h1>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Track and manage all your income transactions.
+            </p>
+          </div>
+
           <button
-            className="flex items-center justify-center gap-1 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition text-sm sm:text-base"
+            type="button"
             onClick={() => setOpenAddIncomeModal(true)}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-200 transition hover:bg-emerald-700"
           >
-            <Plus size={15} />
+            <Plus className="h-4 w-4" />
             Add Income
           </button>
-        </div>
+        </section>
 
         {/* Income Overview */}
-        <div className="mb-4">
+        <section>
           <IncomeOverView transactions={incomeData} />
-        </div>
+        </section>
 
-        {/* Income List */}
-        <div className="grid grid-cols-1 gap-6">
+        {/* Income Transactions */}
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <IncomeList
             transactions={incomeData}
             onDownload={handleDownloadIncomeDetails}
@@ -166,7 +201,7 @@ const Income = () => {
               setShowDeleteModal(true);
             }}
           />
-        </div>
+        </section>
 
         {/* Add Income Modal */}
         <AddIncomeModal

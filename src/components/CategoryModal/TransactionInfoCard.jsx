@@ -1,3 +1,4 @@
+
 import React from "react";
 import {
   Trash2,
@@ -18,56 +19,66 @@ const TransactionInfoCard = ({
 }) => {
   const isIncome = type === "income";
 
-  const getAmountStyles = () =>
-    isIncome ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
-
   const renderIcon = () => {
     if (typeof icon === "string" && icon.trim()) {
       return (
-        <span className="text-2xl" role="img" aria-label="icon">
+        <span className="text-2xl" role="img" aria-label="category icon">
           {icon}
         </span>
       );
-    } else {
-      return <UtensilsCrossed className="w-6 h-6 text-purple-800" />;
     }
+
+    return <UtensilsCrossed className="h-5 w-5 text-slate-500" />;
   };
 
   return (
-    <div className="group relative flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mt-2 p-3 sm:p-4 rounded-lg border border-white shadow hover:bg-gray-100/70 transition-all">
-      {/* Icon */}
-      <div className="w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-gray-100 rounded-full flex-shrink-0">
+    <div className="group flex min-w-0 items-center gap-3 rounded-2xl border border-slate-100 bg-white p-4 transition-all duration-200 hover:border-slate-200 hover:shadow-md">
+      {/* Category Icon */}
+      <div
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+          isIncome ? "bg-emerald-50" : "bg-rose-50"
+        }`}
+      >
         {renderIcon()}
       </div>
 
-      {/* Title & Date */}
-      <div className="flex-1 flex flex-col">
-        <p className="text-sm sm:text-base font-semibold text-gray-800 truncate">
+      {/* Transaction Details */}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-semibold text-slate-800">
           {title}
         </p>
-        <p className="text-xs text-gray-500">{date}</p>
+        <p className="mt-1 text-xs text-slate-500">{date}</p>
       </div>
 
-      {/* Amount & Delete in one row on mobile */}
-      <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 mt-2 sm:mt-0 w-full sm:w-auto">
-        {/* Amount */}
+      {/* Amount and Actions */}
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
         <div
-          className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-md ${getAmountStyles()}`}
+          className={`flex items-center gap-1.5 rounded-xl px-2.5 py-2 sm:px-3 ${
+            isIncome
+              ? "bg-emerald-50 text-emerald-700"
+              : "bg-rose-50 text-rose-700"
+          }`}
         >
-          <span className="text-xs sm:text-sm font-medium">
+          {isIncome ? (
+            <TrendingUp className="h-3.5 w-3.5" />
+          ) : (
+            <TrendingDown className="h-3.5 w-3.5" />
+          )}
+
+          <span className="whitespace-nowrap text-xs font-bold sm:text-sm">
             {isIncome ? "+" : "-"} ${addThousandsSeparator(amount)}
           </span>
-          {isIncome ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
         </div>
 
-        {/* Delete Button */}
         {!hideDeleteBtn && (
           <button
+            type="button"
             onClick={onDelete}
-            className="text-purple-400 hover:text-red-800 opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
-            aria-label="Delete transaction"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+            aria-label={`Delete ${title} transaction`}
+            title="Delete transaction"
           >
-            <Trash2 size={18} />
+            <Trash2 className="h-4 w-4" />
           </button>
         )}
       </div>

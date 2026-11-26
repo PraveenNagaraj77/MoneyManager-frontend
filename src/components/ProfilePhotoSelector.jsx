@@ -1,12 +1,12 @@
-import { Trash, Upload, User } from "lucide-react";
+
 import React, { useEffect, useRef, useState } from "react";
+import { Trash2, Upload, User, Camera } from "lucide-react";
 
 const ProfilePhotoSelector = ({ image, setImage }) => {
   const inputRef = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(null);
 
   useEffect(() => {
-    // Clean up blob preview when component unmounts or image changes
     if (image && typeof image !== "string") {
       const preview = URL.createObjectURL(image);
       setPreviewUrl(preview);
@@ -15,7 +15,7 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
         URL.revokeObjectURL(preview);
       };
     } else if (typeof image === "string") {
-      setPreviewUrl(image); // already uploaded image URL
+      setPreviewUrl(image);
     } else {
       setPreviewUrl(null);
     }
@@ -23,25 +23,27 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
 
   const handleImageChange = (e) => {
     const file = e.target.files[0];
+
     if (file) {
       setImage(file);
-      inputRef.current.value = null; // Reset input to allow re-uploading the same file
+      e.target.value = "";
     }
   };
 
-  const handleRemoveImage = (e) => {
-    e.preventDefault();
+  const handleRemoveImage = () => {
     setImage(null);
-    inputRef.current.value = null; // Reset input after deletion
+
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
   };
 
-  const onChooseFile = (e) => {
-    e.preventDefault();
+  const onChooseFile = () => {
     inputRef.current?.click();
   };
 
   return (
-    <div className="flex justify-center mb-6">
+    <div className="mb-7 flex flex-col items-center">
       <input
         type="file"
         accept="image/*"
@@ -50,33 +52,54 @@ const ProfilePhotoSelector = ({ image, setImage }) => {
         className="hidden"
       />
 
-      {!previewUrl ? (
-        <div className="w-20 h-20 flex items-center justify-center bg-purple-100 rounded-full relative">
-          <User className="text-purple-500" size={35} />
-          <button
-            type="button"
-            onClick={onChooseFile}
-            className="w-8 h-8 flex items-center justify-center bg-primary text-white rounded-full absolute -bottom-1 -right-1"
-          >
-            <Upload size={15} className="text-purple-500" />
-          </button>
+      <div className="relative">
+        {/* Profile Image */}
+        <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-emerald-50 shadow-md ring-1 ring-slate-200">
+          {previewUrl ? (
+            <img
+              src={previewUrl}
+              alt="Profile preview"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <User size={46} className="text-emerald-600" />
+          )}
         </div>
-      ) : (
-        <div className="relative">
-          <img
-            src={previewUrl}
-            alt="profile"
-            className="w-20 h-20 rounded-full object-cover"
-          />
+
+        {/* Upload / Change Photo */}
+        <button
+          type="button"
+          onClick={onChooseFile}
+          aria-label={previewUrl ? "Change profile photo" : "Upload profile photo"}
+          className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-white shadow-md transition-all duration-200 hover:scale-110 hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
+        >
+          {previewUrl ? (
+            <Camera size={16} />
+          ) : (
+            <Upload size={16} />
+          )}
+        </button>
+
+        {/* Remove Photo */}
+        {previewUrl && (
           <button
             type="button"
             onClick={handleRemoveImage}
-            className="w-8 h-8 flex items-center justify-center bg-red-800 text-white rounded-full absolute -bottom-1 -right-1"
+            aria-label="Remove profile photo"
+            className="absolute -left-2 bottom-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-rose-500 text-white shadow-md transition-all duration-200 hover:scale-110 hover:bg-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-500/20"
           >
-            <Trash size={15} />
+            <Trash2 size={15} />
           </button>
-        </div>
-      )}
+        )}
+      </div>
+
+      <p className="mt-3 text-sm font-semibold text-slate-700">
+        Profile Photo
+      </p>
+
+      <p className="mt-1 text-xs text-slate-400">
+        Click the camera icon to upload or change your photo
+      </p>
     </div>
   );
 };

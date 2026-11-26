@@ -1,6 +1,6 @@
+
 import React, { useEffect, useState } from "react";
 import Dashboard from "../components/Dashboard";
-import useUser from "../hooks/useUser";
 import axiosConfig from "../util/axiosConfig";
 import { API_ENDPONTS } from "../util/apiEndpoints";
 import {
@@ -8,12 +8,22 @@ import {
   ArrowDownCircle,
   TrendingUp,
   TrendingDown,
+  Wallet,
+  ArrowUpRight,
+  ArrowDownRight,
+  ReceiptText,
 } from "lucide-react";
 import FinanceChart from "../components/FinanceOverviewChart";
 import { format, parseISO } from "date-fns";
 
+const formatCurrency = (amount) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount || 0);
+
 const Home = () => {
-  useUser();
   const [dashboardData, setDashboardData] = useState(null);
 
   useEffect(() => {
@@ -23,6 +33,7 @@ const Home = () => {
         const data = response.data;
 
         const groupedData = {};
+
         data.recentTransactions.forEach((tx) => {
           const date = parseISO(tx.date);
           const month = format(date, "MMM yyyy");
@@ -38,8 +49,9 @@ const Home = () => {
           }
         });
 
-        const chartData = Object.values(groupedData).sort((a, b) =>
-          new Date(`01 ${a.month}`) - new Date(`01 ${b.month}`)
+        const chartData = Object.values(groupedData).sort(
+          (a, b) =>
+            new Date(`01 ${a.month}`) - new Date(`01 ${b.month}`)
         );
 
         setDashboardData({ ...data, chartData });
@@ -51,19 +63,18 @@ const Home = () => {
     fetchDashboardData();
   }, []);
 
-
-  
-
   if (!dashboardData) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-100">
-      <div className="flex flex-col items-center space-y-3">
-        <div className="w-10 h-10 border-4 border-t-transparent border-green-500 rounded-full animate-spin"></div>
-        <p className="text-base text-gray-600">Loading dashboard...</p>
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="flex flex-col items-center gap-4 rounded-2xl bg-white px-10 py-8 shadow-sm border border-slate-100">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-100 border-t-violet-600" />
+          <p className="text-sm font-medium text-slate-600">
+            Loading your dashboard...
+          </p>
+        </div>
       </div>
-    </div>
-  );
-}
+    );
+  }
 
   const {
     totalIncome,
@@ -77,111 +88,320 @@ const Home = () => {
 
   return (
     <Dashboard activeMenu="Dashboard">
-      <div className="p-4 sm:p-6 space-y-8 sm:space-y-10 bg-gray-50 min-h-screen">
+      <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-8">
 
-  {/* Summary Cards */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-    <SummaryCard
-      title="Total Income"
-      value={totalIncome}
-      icon={<ArrowUpCircle className="text-green-600" size={28} />}
-      bg="bg-white"
-    />
-    <SummaryCard
-      title="Total Expense"
-      value={totalExpense}
-      icon={<ArrowDownCircle className="text-red-600" size={28} />}
-      bg="bg-white"
-    />
-    <SummaryCard
-      title="Balance"
-      value={totalBalance}
-      icon={
-        totalBalance >= 0
-          ? <TrendingUp className="text-blue-600" size={28} />
-          : <TrendingDown className="text-blue-600" size={28} />
-      }
-      bg="bg-white"
-    />
-  </div>
-
-  {/* Finance Overview Chart */}
-  <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-xl overflow-x-auto">
-    <h2 className="text-xl sm:text-2xl font-semibold mb-4 text-gray-700">Finance Overview</h2>
-    <div className="min-w-[300px]">
-      <FinanceChart chartData={chartData} />
-    </div>
-  </div>
-
-  {/* Recent Incomes and Expenses */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-    <TransactionList title="Recent Incomes" data={recent5Incomes} color="green" />
-    <TransactionList title="Recent Expenses" data={recent5Expenses} color="red" />
-  </div>
-
-  {/* Recent Transactions */}
-  <div className="bg-white p-4 sm:p-6 rounded-3xl shadow-xl">
-    <h3 className="text-lg sm:text-xl font-semibold mb-4 text-gray-700">Recent Transactions</h3>
-    {recentTransactions.length === 0 ? (
-      <p className="text-sm text-gray-500">No recent transactions.</p>
-    ) : (
-      <ul className="space-y-4">
-        {recentTransactions.map((t) => (
-          <li
-            key={`${t.id}-${t.type}`}
-            className="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-gray-50 p-4 rounded-xl shadow-sm"
-          >
+          {/* Dashboard Heading */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-semibold text-gray-700 break-words">{t.icon} {t.name}</p>
-              <p className="text-xs sm:text-sm text-gray-400">{t.date}</p>
-            </div>
-            <div className="mt-2 sm:mt-0 text-right">
-              <p className={`text-base sm:text-lg font-bold ${t.type === 'income' ? 'text-green-600' : 'text-red-500'}`}>
-                ₹{t.amount}
+              <p className="text-sm font-medium text-violet-600">
+                OVERVIEW
               </p>
-              <p className="text-xs sm:text-sm capitalize text-gray-500">{t.type}</p>
+              <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-800 sm:text-3xl">
+                Dashboard
+              </h1>
+              <p className="mt-1 text-sm text-slate-500">
+                Here's an overview of your financial activity.
+              </p>
             </div>
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-</div>
+
+            <div className="flex items-center gap-2 self-start rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm">
+              <Wallet size={17} className="text-violet-600" />
+              My Finances
+            </div>
+          </div>
+
+          {/* Summary Cards */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <SummaryCard
+              title="Total Income"
+              value={totalIncome}
+              icon={<ArrowUpCircle size={23} />}
+              theme="income"
+              description="Your total earnings"
+            />
+
+            <SummaryCard
+              title="Total Expenses"
+              value={totalExpense}
+              icon={<ArrowDownCircle size={23} />}
+              theme="expense"
+              description="Your total spending"
+            />
+
+            <SummaryCard
+              title="Total Balance"
+              value={totalBalance}
+              icon={
+                totalBalance >= 0 ? (
+                  <TrendingUp size={23} />
+                ) : (
+                  <TrendingDown size={23} />
+                )
+              }
+              theme="balance"
+              description="Your available balance"
+            />
+          </div>
+
+          {/* Finance Overview */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <div className="mb-5">
+              <h2 className="text-lg font-bold text-slate-800">
+                Financial Overview
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                A breakdown of your income and expenses.
+              </p>
+            </div>
+
+            <FinanceChart chartData={chartData} />
+          </section>
+
+          {/* Income and Expense Lists */}
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+            <TransactionList
+              title="Recent Income"
+              data={recent5Incomes}
+              theme="income"
+            />
+
+            <TransactionList
+              title="Recent Expenses"
+              data={recent5Expenses}
+              theme="expense"
+            />
+          </div>
+
+          {/* Recent Transactions */}
+          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="flex items-center gap-3 border-b border-slate-100 px-5 py-5 sm:px-6">
+              <div className="rounded-xl bg-violet-50 p-2.5 text-violet-600">
+                <ReceiptText size={21} />
+              </div>
+              <div>
+                <h2 className="font-bold text-slate-800">
+                  Recent Transactions
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Your latest financial activities
+                </p>
+              </div>
+            </div>
+
+            {recentTransactions.length === 0 ? (
+              <div className="px-5 py-12 text-center">
+                <ReceiptText
+                  size={32}
+                  className="mx-auto mb-3 text-slate-300"
+                />
+                <p className="text-sm font-medium text-slate-600">
+                  No transactions yet
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Your recent activity will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {recentTransactions.map((transaction) => {
+                  const isIncome = transaction.type === "income";
+
+                  return (
+                    <div
+                      key={`${transaction.id}-${transaction.type}`}
+                      className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50 sm:px-6"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-lg ${
+                            isIncome
+                              ? "bg-emerald-50"
+                              : "bg-rose-50"
+                          }`}
+                        >
+                          {transaction.icon}
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-slate-800">
+                            {transaction.name}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-400">
+                            {transaction.date}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 text-right">
+                        <p
+                          className={`text-sm font-bold ${
+                            isIncome
+                              ? "text-emerald-600"
+                              : "text-rose-600"
+                          }`}
+                        >
+                          {isIncome ? "+" : "-"}
+                          {formatCurrency(transaction.amount)}
+                        </p>
+                        <p className="mt-1 text-xs capitalize text-slate-400">
+                          {transaction.type}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
     </Dashboard>
   );
 };
 
 export default Home;
 
-// Reusable summary card
-const SummaryCard = ({ title, value, icon, bg }) => (
-  <div className={`rounded-3xl p-6 flex items-center gap-4 shadow-md ${bg}`}>
-    <div className="p-3 rounded-full bg-gray-100">{icon}</div>
-    <div>
-      <p className="text-sm text-gray-500">{title}</p>
-      <p className="text-2xl font-bold text-gray-800">₹{value}</p>
-    </div>
-  </div>
-);
+// Summary Card
 
-// Reusable transaction card list
-const TransactionList = ({ title, data, color }) => (
-  <div className="bg-white p-6 rounded-3xl shadow-md">
-    <h3 className={`text-lg font-semibold mb-4 text-${color}-600`}>{title}</h3>
-    {data.length === 0 ? (
-      <p className="text-sm text-gray-400">No records found.</p>
-    ) : (
-      <ul className="space-y-3">
-        {data.map((item) => (
-          <li
-            key={item.id}
-            className={`flex justify-between items-center bg-${color}-50 px-4 py-3 rounded-xl`}
+// Summary Card
+const SummaryCard = ({ title, value, icon, theme, description }) => {
+  const themes = {
+    income: {
+      icon: "bg-emerald-100 text-emerald-700",
+      accent: "bg-emerald-500",
+      value: "text-emerald-700",
+      glow: "group-hover:bg-emerald-50/70",
+    },
+    expense: {
+      icon: "bg-rose-100 text-rose-700",
+      accent: "bg-rose-500",
+      value: "text-rose-700",
+      glow: "group-hover:bg-rose-50/70",
+    },
+    balance: {
+      icon: "bg-violet-100 text-violet-700",
+      accent: "bg-violet-500",
+      value: "text-slate-800",
+      glow: "group-hover:bg-violet-50/70",
+    },
+  };
+
+  const style = themes[theme] || themes.balance;
+
+  return (
+    <div className="group relative isolate overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg sm:p-6">
+      {/* Left Accent */}
+      <div
+        className={`absolute inset-y-0 left-0 w-1 ${style.accent}`}
+      />
+
+      {/* Decorative Background */}
+      <div
+        className={`absolute -right-10 -top-10 -z-10 h-32 w-32 rounded-full opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100 ${style.glow}`}
+      />
+
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-slate-500">
+            {title}
+          </p>
+
+          <p
+            className={`mt-4 break-words text-2xl font-extrabold tracking-tight sm:text-3xl ${style.value}`}
           >
-            <span className="font-medium text-gray-700">{item.icon} {item.name}</span>
-            <span className="font-semibold text-gray-800">₹{item.amount}</span>
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-);
+            {formatCurrency(value)}
+          </p>
+
+          <p className="mt-2 text-xs font-medium text-slate-400">
+            {description}
+          </p>
+        </div>
+
+        <div
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 ${style.icon}`}
+        >
+          {icon}
+        </div>
+      </div>
+
+      <div className="mt-5 h-1 overflow-hidden rounded-full bg-slate-100">
+        <div
+          className={`h-full w-1/3 rounded-full transition-all duration-500 group-hover:w-2/3 ${style.accent}`}
+        />
+      </div>
+    </div>
+  );
+};
+
+
+// Recent Income / Expense List
+const TransactionList = ({ title, data, theme }) => {
+  const isIncome = theme === "income";
+
+  return (
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5">
+        <div className="flex items-center gap-3">
+          <div
+            className={`rounded-xl p-2.5 ${
+              isIncome
+                ? "bg-emerald-50 text-emerald-600"
+                : "bg-rose-50 text-rose-600"
+            }`}
+          >
+            {isIncome ? (
+              <ArrowUpRight size={20} />
+            ) : (
+              <ArrowDownRight size={20} />
+            )}
+          </div>
+
+          <div>
+            <h2 className="font-bold text-slate-800">{title}</h2>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Latest 5 records
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {data.length === 0 ? (
+        <p className="px-5 py-10 text-center text-sm text-slate-400">
+          No records found.
+        </p>
+      ) : (
+        <div className="divide-y divide-slate-100">
+          {data.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${
+                    isIncome ? "bg-emerald-50" : "bg-rose-50"
+                  }`}
+                >
+                  {item.icon}
+                </div>
+
+                <p className="truncate text-sm font-medium text-slate-700">
+                  {item.name}
+                </p>
+              </div>
+
+              <p
+                className={`shrink-0 text-sm font-bold ${
+                  isIncome ? "text-emerald-600" : "text-rose-600"
+                }`}
+              >
+                {formatCurrency(item.amount)}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+};

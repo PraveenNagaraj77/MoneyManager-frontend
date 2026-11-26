@@ -1,7 +1,8 @@
+
 import React, { useRef, useState, useEffect, useContext } from "react";
 import AppContext from "../context/AppContext";
 import { useNavigate } from "react-router-dom";
-import { Menu, LogOut, X } from "lucide-react";
+import { Menu, LogOut, X, Wallet, ChevronDown } from "lucide-react";
 import { assets } from "../assets/assets";
 import Sidebar from "./Sidebar";
 
@@ -9,6 +10,7 @@ const Menubar = ({ activeMenu }) => {
   const [openSideMenu, setOpenSideMenu] = useState(false);
   const [showDropDown, setShowDropDown] = useState(false);
   const dropDownRef = useRef(null);
+
   const { user, setUser } = useContext(AppContext);
   const navigate = useNavigate();
 
@@ -18,6 +20,7 @@ const Menubar = ({ activeMenu }) => {
         setShowDropDown(false);
       }
     };
+
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
@@ -26,117 +29,142 @@ const Menubar = ({ activeMenu }) => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     setUser(null);
+    setShowDropDown(false);
+    setOpenSideMenu(false);
     navigate("/");
   };
 
   return (
-    <div className="flex items-center justify-between bg-white border-b border-gray-200/50 backdrop-blur-[2px] py-3 px-4 sm:px-6 sticky top-0 z-30">
-      {/* Left side */}
-      <div className="flex items-center gap-4">
-        {/* Hamburger menu - ONLY if logged in */}
-        {user && (
-          <button
-            onClick={() => setOpenSideMenu(!openSideMenu)}
-            className="block lg:hidden text-black hover:bg-gray-100 p-1 rounded transition-colors"
-          >
-            {openSideMenu ? (
-              <X className="w-6 h-6" />
-            ) : (
-              <Menu className="w-6 h-6" />
-            )}
-          </button>
-        )}
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+      <div className="flex h-[72px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand and mobile menu */}
+        <div className="flex items-center gap-3">
+          {user && (
+            <button
+              type="button"
+              onClick={() => setOpenSideMenu((prev) => !prev)}
+              aria-label={openSideMenu ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={openSideMenu}
+              className="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+            >
+              {openSideMenu ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
+            </button>
+          )}
 
-        {/* Logo */}
-        <div className="flex items-center gap-2">
-          <img
-            src={assets.MoneyLogo}
-            alt="Logo"
-            className="h-8 w-8 sm:h-10 sm:w-10"
-          />
-          <span className="text-base sm:text-lg font-medium text-black truncate hidden sm:inline">
-            Money Manager
-          </span>
+          <button
+            type="button"
+            onClick={() => navigate(user ? "/dashboard" : "/")}
+            className="flex items-center gap-2.5"
+          >
+            <img
+              src={assets.MoneyLogo}
+              alt="Money Manager"
+              className="h-9 w-9 object-contain sm:h-10 sm:w-10"
+            />
+            <span className="hidden text-lg font-bold tracking-tight text-slate-800 sm:inline">
+              Money <span className="text-emerald-600">Manager</span>
+            </span>
+          </button>
+        </div>
+
+        {/* User actions */}
+        <div className="relative" ref={dropDownRef}>
+          {user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setShowDropDown((prev) => !prev)}
+                aria-label="Open profile menu"
+                aria-expanded={showDropDown}
+                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pr-2 transition hover:border-emerald-300 hover:bg-slate-50"
+              >
+                {user?.profileImage ? (
+                  <img
+                    src={user.profileImage}
+                    alt="Profile"
+                    className="h-9 w-9 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700">
+                    {user?.fullName?.[0]?.toUpperCase() || "U"}
+                  </span>
+                )}
+
+                <ChevronDown
+                  className={`hidden h-4 w-4 text-slate-500 transition-transform sm:block ${
+                    showDropDown ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {showDropDown && (
+                <div className="absolute right-0 mt-3 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-200/60">
+                  <div className="flex items-center gap-3 border-b border-slate-100 p-4">
+                    {user?.profileImage ? (
+                      <img
+                        src={user.profileImage}
+                        alt="Profile"
+                        className="h-10 w-10 rounded-full border border-slate-200 object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-semibold text-emerald-700">
+                        {user?.fullName?.[0]?.toUpperCase() || "U"}
+                      </span>
+                    )}
+
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-800">
+                        {user?.fullName || "User"}
+                      </p>
+                      <p className="truncate text-xs text-slate-500">
+                        {user?.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Logout
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 sm:px-4"
+              >
+                Login
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/signup")}
+                className="rounded-xl bg-emerald-600 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 sm:px-4"
+              >
+                Signup
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Right side */}
-      <div className="relative" ref={dropDownRef}>
-        {user ? (
-          <>
-            {/* Profile dropdown */}
-            <button
-              onClick={() => setShowDropDown((prev) => !prev)}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden ring-2 ring-purple-800 ring-offset-2"
-            >
-              {user?.profileImage ? (
-                <img
-                  src={user.profileImage}
-                  alt="Profile"
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span className="flex items-center justify-center w-full h-full bg-gray-200 text-black">
-                  {user?.fullName?.[0] || "U"}
-                </span>
-              )}
-            </button>
-
-            {showDropDown && (
-              <div className="absolute right-0 mt-2 w-48 sm:w-64 bg-white shadow-xl rounded-xl border z-40 overflow-hidden text-sm sm:text-base">
-                <div className="px-3 py-2 sm:px-4 sm:py-3 flex items-center gap-2 sm:gap-3 border-b">
-                  <img
-                    src={
-                      user?.profileImage ||
-                      "https://ui-avatars.com/api/?name=" + user?.fullName
-                    }
-                    alt="Profile"
-                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-gray-200"
-                  />
-                  <div className="flex flex-col overflow-hidden">
-                    <span className="font-medium text-slate-800 truncate">
-                      {user?.fullName}
-                    </span>
-                    <span className="text-xs text-slate-500 truncate">
-                      {user?.email}
-                    </span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  className="w-full text-left px-3 py-2 sm:px-4 sm:py-3 text-red-600 hover:bg-red-50 flex items-center gap-2 transition-colors duration-200"
-                >
-                  <LogOut size={16} /> Logout
-                </button>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="flex gap-2">
-            <button
-              onClick={() => navigate("/login")}
-              className="px-3 py-1 sm:px-4 sm:py-2 bg-purple-700 text-white rounded-lg hover:bg-purple-800 transition"
-            >
-              Login
-            </button>
-            <button
-              onClick={() => navigate("/signup")}
-              className="px-3 py-1 sm:px-4 sm:py-2 border border-purple-700 text-purple-700 rounded-lg hover:bg-purple-50 transition"
-            >
-              Signup
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Mobile Side Menu */}
+      {/* Mobile navigation */}
       {openSideMenu && user && (
-        <div className="fixed left-0 right-0 bg-white border-b border-gray-200 lg:hidden z-20 top-[73px]">
+        <div className="absolute left-0 right-0 top-full border-b border-slate-200 bg-white shadow-lg lg:hidden">
           <Sidebar activeMenu={activeMenu} />
         </div>
       )}
-    </div>
+    </header>
   );
 };
 

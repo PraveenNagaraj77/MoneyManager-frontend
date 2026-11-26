@@ -1,8 +1,16 @@
+
 import React, { useState } from "react";
+import {
+  Plus,
+  X,
+  Tags,
+  TrendingDown,
+  TrendingUp,
+  Smile,
+} from "lucide-react";
 import { API_ENDPONTS } from "../../util/apiEndpoints";
 import axiosConfig from "../../util/axiosConfig";
 import toast from "react-hot-toast";
-import { Plus } from "lucide-react";
 import EmojiPicker from "emoji-picker-react";
 
 const EditCategoryModal = ({
@@ -10,69 +18,113 @@ const EditCategoryModal = ({
   onClose,
   onCategoryUpdated = () => {},
 }) => {
-  const [name, setName] = useState(category.name);
-  const [type, setType] = useState(category.type);
+  const [name, setName] = useState(category.name || "");
+  const [type, setType] = useState(category.type || "income");
   const [loading, setLoading] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
-  const [selectedEmoji, setSelectedEmoji] = useState({ emoji: category.icon });
+  const [selectedEmoji, setSelectedEmoji] = useState(
+    category.icon ? { emoji: category.icon } : null
+  );
+
+  const isIncome = type === "income";
 
   const handleUpdateCategory = async (e) => {
     e.preventDefault();
-    if (!name) return toast.error("Category name is required");
+
+    const trimmedName = name.trim();
+
+    if (!trimmedName) {
+      return toast.error("Category name is required");
+    }
 
     try {
       setLoading(true);
+
       const response = await axiosConfig.put(
         `${API_ENDPONTS.UPDATE_CATEGORY}/${category.id}`,
         {
-          name,
+          name: trimmedName,
           type,
           icon: selectedEmoji?.emoji || null,
         }
       );
+
       toast.success("Category updated successfully");
       onCategoryUpdated(response.data);
       onClose();
     } catch (error) {
+      console.error("Error updating category:", error);
       toast.error("Failed to update category");
-      console.error(error);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
-      <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-lg max-h-screen overflow-y-auto">
-        <h3 className="text-xl font-semibold mb-4">Edit Category</h3>
-        <form onSubmit={handleUpdateCategory} className="space-y-4">
-          {/* Category Name + Emoji */}
-          <div>
-            <label className="block text-sm font-medium mb-1">Category</label>
-            <div className="flex items-center gap-3">
-              <div
-                onClick={() => setShowEmojiPicker((prev) => !prev)}
-                className="w-12 h-12 border rounded flex items-center justify-center text-2xl cursor-pointer hover:bg-gray-100"
-              >
-                {selectedEmoji?.emoji || <Plus size={20} />}
-              </div>
-              <input
-                type="text"
-                className="flex-1 px-3 py-2 border rounded w-full"
-                placeholder="e.g., Salary, Groceries"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm">
+      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-100 bg-white shadow-2xl">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50">
+              <Tags className="h-5 w-5 text-emerald-600" />
             </div>
 
+            <div>
+              <h2 className="text-lg font-bold text-slate-800">
+                Edit Category
+              </h2>
+              <p className="text-xs text-slate-500">
+                Update your category details
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={loading}
+            aria-label="Close modal"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleUpdateCategory} className="space-y-5 p-5 sm:p-6">
+          {/* Category Icon */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Category Icon
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setShowEmojiPicker((prev) => !prev)}
+              className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 transition hover:border-emerald-300 hover:bg-emerald-50"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-xl shadow-sm">
+                {selectedEmoji?.emoji || (
+                  <Smile className="h-5 w-5 text-slate-400" />
+                )}
+              </span>
+
+              <span className="text-sm font-medium text-slate-600">
+                {selectedEmoji ? "Change Icon" : "Choose an Icon"}
+              </span>
+
+              <Plus className="h-4 w-4 text-emerald-600" />
+            </button>
+
             {showEmojiPicker && (
-              <div className="mt-2 w-full max-w-sm">
+              <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
                 <EmojiPicker
                   onEmojiClick={(emojiData) => {
                     setSelectedEmoji(emojiData);
                     setShowEmojiPicker(false);
                   }}
-                  height={350}
+                  height={300}
                   width="100%"
                   searchDisabled={false}
                   emojiStyle="native"
@@ -81,34 +133,85 @@ const EditCategoryModal = ({
             )}
           </div>
 
-          {/* Type Selection */}
+          {/* Category Name */}
           <div>
-            <label className="block text-sm font-medium">Type</label>
-            <select
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              className="w-full mt-1 px-3 py-2 border rounded"
+            <label
+              htmlFor="editCategoryName"
+              className="mb-2 block text-sm font-semibold text-slate-700"
             >
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-            </select>
+              Category Name
+            </label>
+
+            <div className="relative">
+              <Tags className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+
+              <input
+                id="editCategoryName"
+                type="text"
+                placeholder="e.g. Salary, Groceries"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-50"
+              />
+            </div>
           </div>
 
-          {/* Buttons */}
-          <div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
+          {/* Category Type */}
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-slate-700">
+              Category Type
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setType("income")}
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                  isIncome
+                    ? "border-emerald-300 bg-emerald-50 text-emerald-700 ring-2 ring-emerald-100"
+                    : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                }`}
+              >
+                <TrendingUp className="h-4 w-4" />
+                Income
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setType("expense")}
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition ${
+                  !isIncome
+                    ? "border-rose-300 bg-rose-50 text-rose-700 ring-2 ring-rose-100"
+                    : "border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
+                }`}
+              >
+                <TrendingDown className="h-4 w-4" />
+                Expense
+              </button>
+            </div>
+          </div>
+
+          {/* Footer Actions */}
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-gray-100 text-gray-600 rounded hover:bg-gray-200 w-full sm:w-auto"
               disabled={loading}
+              className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
+
             <button
               type="submit"
-              className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 w-full sm:w-auto"
               disabled={loading}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                isIncome
+                  ? "bg-emerald-600 hover:bg-emerald-700"
+                  : "bg-rose-600 hover:bg-rose-700"
+              }`}
             >
+              <Tags className="h-4 w-4" />
               {loading ? "Updating..." : "Update Category"}
             </button>
           </div>
